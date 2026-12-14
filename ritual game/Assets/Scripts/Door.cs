@@ -141,9 +141,7 @@ void Update()
     // Display the day the player lost.
     if (gameOverDayText != null)
     {
-        gameOverDayText.text =
-            "You Failed To Complete Your Morning Ritual On Day "
-            + dayLost;
+        gameOverDayText.text = dayLost.ToString();
     }
 
     // Reset the saved day and ritual sequence.
