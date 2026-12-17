@@ -3021,7 +3021,7 @@ MonoBehaviour:
   pinSnapScale: 0
   placeAngleStep: 15
   placeScaleStep: 0.1
-  eraseBrushRadius: 0.79
+  eraseBrushRadius: 0.42
   eraseByLayer: 1
   eraseLayers:
     serializedVersion: 2
