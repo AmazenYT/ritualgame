@@ -14,4 +14,14 @@ public class TaskShowcaseTarget : MonoBehaviour
 
     [Header("Task Location")]
     public TaskLocation taskLocation = TaskLocation.Indoor;
+
+    [Header("Highlight Position")]
+    [SerializeField] private Transform highlightPoint;
+
+    public Vector3 GetHighlightPosition()
+    {
+        return highlightPoint != null
+            ? highlightPoint.position
+            : transform.position;
+    }
 }

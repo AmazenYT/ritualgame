@@ -105,7 +105,7 @@ public class TaskShowcaseController : MonoBehaviour
             yield break;
         }
 
-        // Separate the tasks according to their assigned locations.
+        // Separate tasks according to their assigned locations.
         List<TaskShowcaseTarget> indoorTasks =
             new List<TaskShowcaseTarget>();
 
@@ -141,7 +141,7 @@ public class TaskShowcaseController : MonoBehaviour
             " | Indoor: " + indoorTasks.Count +
             " | Garden: " + gardenTasks.Count);
 
-        // Display all indoor tasks first, if any exist.
+        // Display all indoor tasks first.
         if (indoorTasks.Count > 0)
         {
             yield return StartCoroutine(
@@ -153,7 +153,7 @@ public class TaskShowcaseController : MonoBehaviour
             );
         }
 
-        // Display all garden tasks afterwards, if any exist.
+        // Display all garden tasks afterwards.
         if (gardenTasks.Count > 0)
         {
             yield return StartCoroutine(
@@ -178,8 +178,8 @@ public class TaskShowcaseController : MonoBehaviour
         string locationName)
     {
         Debug.Log(
-            "SHOWCASE: Starting " + locationName + " showcase. " +
-            "Tasks: " + targets.Count);
+            "SHOWCASE: Starting " + locationName +
+            " showcase. Tasks: " + targets.Count);
 
         // Activate the camera for this group.
         SwitchShowcaseCamera(showcaseCamera);
@@ -189,8 +189,26 @@ public class TaskShowcaseController : MonoBehaviour
             if (target == null)
                 continue;
 
+            // Calculate the particle spawn position.
             Vector3 position =
-                target.transform.position + highlightOffset;
+    target.GetHighlightPosition() + highlightOffset;
+
+            // Diagnostic information about the target.
+            Debug.Log(
+                "SHOWCASE TARGET DIAGNOSTICS:\n" +
+                "Task: " + target.taskType + "\n" +
+                "Target Object: " + target.gameObject.name + "\n" +
+                "Parent Object: " +
+                (target.transform.parent != null
+                    ? target.transform.parent.name
+                    : "No Parent") + "\n" +
+                "Local Position: " +
+                target.transform.localPosition + "\n" +
+                "World Position: " +
+                target.transform.position + "\n" +
+                "Highlight Offset: " + highlightOffset + "\n" +
+                "Final Particle Position: " + position
+            );
 
             PlayHighlightAt(position);
 
@@ -223,6 +241,13 @@ public class TaskShowcaseController : MonoBehaviour
             if (target != null &&
                 target.taskType == task)
             {
+                Debug.Log(
+                    "SHOWCASE TARGET FOUND: " +
+                    target.gameObject.name +
+                    " | Position: " +
+                    target.transform.position
+                );
+
                 return target;
             }
         }
@@ -268,9 +293,9 @@ public class TaskShowcaseController : MonoBehaviour
                 .GetComponentsInChildren<ParticleSystem>(true);
 
         Debug.Log(
-            $"SHOWCASE: Instantiated effect at {position}. " +
-            $"Particle systems found: " +
-            $"{highlightParticleSystems.Length}");
+            "SHOWCASE: Instantiated effect at " + position +
+            ". Particle systems found: " +
+            highlightParticleSystems.Length);
 
         if (highlightParticleSystems.Length == 0)
         {
@@ -296,8 +321,8 @@ public class TaskShowcaseController : MonoBehaviour
             ps.Play(true);
 
             Debug.Log(
-                $"SHOWCASE: Playing '{ps.name}', " +
-                $"isPlaying = {ps.isPlaying}");
+                "SHOWCASE: Playing '" + ps.name +
+                "', isPlaying = " + ps.isPlaying);
         }
     }
 

@@ -1,4 +1,5 @@
 
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,13 +25,31 @@ public class TaskRandomiser : MonoBehaviour
         TaskObject.TaskType.Bowl,
         TaskObject.TaskType.Sink,
         TaskObject.TaskType.Bag,
-        TaskObject.TaskType.Garden
+        TaskObject.TaskType.Dogshit,
+        TaskObject.TaskType.Pond,
+        TaskObject.TaskType.PlantPot,
+        TaskObject.TaskType.FirePit
     };
+
+    [Header("Task Completed UI")]
+    [SerializeField] private GameObject taskCompletedUI;
+
+    [SerializeField, Min(0.1f)]
+    private float notificationDuration = 2f;
+
+    private Coroutine notificationCoroutine;
 
     public bool SequenceFailed { get; private set; } = false;
 
+
     void Start()
     {
+        // Make sure the notification starts hidden.
+        if (taskCompletedUI != null)
+        {
+            taskCompletedUI.SetActive(false);
+        }
+
         currentDay = PlayerPrefs.GetInt(DayKey, 1);
 
         LoadSequence();
@@ -54,11 +73,13 @@ public class TaskRandomiser : MonoBehaviour
         }
     }
 
+
     private TaskObject.TaskType GetRandomTask()
     {
         int index = Random.Range(0, availableTasks.Length);
         return availableTasks[index];
     }
+
 
     private void LoadSequence()
     {
@@ -84,6 +105,7 @@ public class TaskRandomiser : MonoBehaviour
         }
     }
 
+
     private void SaveSequence()
     {
         List<string> entries = new List<string>();
@@ -98,6 +120,7 @@ public class TaskRandomiser : MonoBehaviour
 
         PlayerPrefs.Save();
     }
+
 
     public void CompleteTask(TaskObject taskObject)
     {
@@ -140,6 +163,9 @@ public class TaskRandomiser : MonoBehaviour
 
         completedTasks.Add(task);
 
+        // Display the task completed notification.
+        ShowTaskCompletedUI();
+
         Debug.Log("Completed task: " + task);
         Debug.Log(
             "Progress: " + completedTasks.Count +
@@ -151,11 +177,46 @@ public class TaskRandomiser : MonoBehaviour
         }
     }
 
+
+    private void ShowTaskCompletedUI()
+    {
+        if (taskCompletedUI == null)
+        {
+            Debug.LogWarning(
+                "TaskRandomiser: Task Completed UI is not assigned.");
+            return;
+        }
+
+        // Restart the timer if another task is completed.
+        if (notificationCoroutine != null)
+        {
+            StopCoroutine(notificationCoroutine);
+        }
+
+        notificationCoroutine =
+            StartCoroutine(TaskCompletedNotification());
+    }
+
+
+    private IEnumerator TaskCompletedNotification()
+    {
+        taskCompletedUI.SetActive(true);
+
+        yield return new WaitForSecondsRealtime(
+            notificationDuration);
+
+        taskCompletedUI.SetActive(false);
+
+        notificationCoroutine = null;
+    }
+
+
     public bool AllTasksCompleted()
     {
         return !SequenceFailed &&
                completedTasks.Count >= dailyTasks.Count;
     }
+
 
     public void AdvanceDay()
     {
@@ -179,6 +240,7 @@ public class TaskRandomiser : MonoBehaviour
             SceneManager.GetActiveScene().buildIndex);
     }
 
+
     public void ResetRitual()
     {
         PlayerPrefs.SetInt(DayKey, 1);
@@ -187,9 +249,8 @@ public class TaskRandomiser : MonoBehaviour
     }
 
 
-public List<TaskObject.TaskType> GetDailyTasks()
-{
-    return new List<TaskObject.TaskType>(dailyTasks);
-}
-
+    public List<TaskObject.TaskType> GetDailyTasks()
+    {
+        return new List<TaskObject.TaskType>(dailyTasks);
+    }
 }

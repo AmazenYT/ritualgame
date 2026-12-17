@@ -10,7 +10,11 @@ public class TaskObject : MonoBehaviour
         Bowl,
         Sink,
         Bag,
-        Garden
+        Dogshit,
+        Pond,
+        PlantPot,
+        FirePit
+        
     }
 
     public TaskType taskType;
