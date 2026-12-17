@@ -79,6 +79,7 @@ Material:
     - _DepthFadeColor: 3
     - _DepthFadeOpacity: 1
     - _Dst: 10
+    - _Emission: 0
     - _EnableFakeSpecular: 1
     - _EnvironmentReflections: 1
     - _FoamDFMultiply: 5
@@ -130,9 +131,14 @@ Material:
     - _Color02: {r: 0.28617838, g: 0.5089824, b: 0.5566038, a: 0.99215686}
     - _ColorDF: {r: 0.15806337, g: 0.27687404, b: 0.3018868, a: 0.99215686}
     - _ColorFoam: {r: 1, g: 1, b: 1, a: 1}
+    - _ColorOverallTint: {r: 1, g: 1, b: 1, a: 0}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _FoamPanSpeed: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _FoamUVScale: {r: 4, g: 4, b: 0, a: 0}
+    - _NoisePanSpeed: {r: 0.025, g: 0.025, b: 0, a: 0}
     - _SpecsPanSpeed: {r: 0.05, g: 0.05, b: 0, a: 0}
     - _SpecularPanSpeed: {r: 0.05, g: 0.05, b: 0, a: 0}
+    - _WavesPanSpeed01: {r: 0.025, g: 0.025, b: 0, a: 0}
+    - _WavesPanSpeed02: {r: -0.025, g: -0.025, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
