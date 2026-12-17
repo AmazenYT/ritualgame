@@ -24,7 +24,7 @@ public class DayUI : MonoBehaviour
     {
         if (dayText != null && taskRandomiser != null)
         {
-            dayText.text = "Day " + taskRandomiser.currentDay;
+            dayText.text = taskRandomiser.currentDay.ToString();
         }
     }
 }

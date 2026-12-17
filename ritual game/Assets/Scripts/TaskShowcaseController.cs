@@ -6,7 +6,8 @@ using UnityEngine;
 public class TaskShowcaseController : MonoBehaviour
 {
     [Header("Cameras")]
-    [SerializeField] private Camera showcaseCamera;
+    [SerializeField] private Camera indoorShowcaseCamera;
+    [SerializeField] private Camera gardenShowcaseCamera;
     [SerializeField] private Camera gameplayCamera;
 
     [Header("Task System")]
@@ -37,10 +38,12 @@ public class TaskShowcaseController : MonoBehaviour
     private GameObject highlightEffectInstance;
     private ParticleSystem[] highlightParticleSystems;
 
+
     private void Start()
     {
         StartCoroutine(BeginShowcase());
     }
+
 
     private IEnumerator BeginShowcase()
     {
@@ -60,22 +63,23 @@ public class TaskShowcaseController : MonoBehaviour
             yield break;
         }
 
-        if (showcaseCamera == null ||
+        if (indoorShowcaseCamera == null ||
+            gardenShowcaseCamera == null ||
             gameplayCamera == null)
         {
             Debug.LogError(
-                "SHOWCASE: Assign both cameras in the Inspector.");
+                "SHOWCASE: Assign all three cameras.");
             yield break;
         }
 
         if (highlightEffectPrefab == null)
         {
             Debug.LogError(
-                "SHOWCASE: Assign the highlight effect prefab.");
+                "SHOWCASE: Highlight effect prefab is missing.");
             yield break;
         }
 
-        // Save and disable player controls during the showcase.
+        // Save and disable player controls.
         SaveAndDisableScripts(
             movementScripts,
             ref movementWasEnabled);
@@ -84,9 +88,10 @@ public class TaskShowcaseController : MonoBehaviour
             interactionScripts,
             ref interactionWasEnabled);
 
-        // Switch to the showcase camera.
-        showcaseCamera.enabled = true;
-        gameplayCamera.enabled = false;
+        // Start with the gameplay camera active.
+        indoorShowcaseCamera.enabled = false;
+        gardenShowcaseCamera.enabled = false;
+        gameplayCamera.enabled = true;
 
         List<TaskObject.TaskType> tasks =
             taskRandomiser.GetDailyTasks();
@@ -100,11 +105,13 @@ public class TaskShowcaseController : MonoBehaviour
             yield break;
         }
 
-        Debug.Log(
-            "SHOWCASE: Starting memory showcase. Highlights: "
-            + tasks.Count);
+        // Separate the tasks according to their assigned locations.
+        List<TaskShowcaseTarget> indoorTasks =
+            new List<TaskShowcaseTarget>();
 
-        // Display each required task in sequence.
+        List<TaskShowcaseTarget> gardenTasks =
+            new List<TaskShowcaseTarget>();
+
         foreach (TaskObject.TaskType task in tasks)
         {
             TaskShowcaseTarget target = FindTarget(task);
@@ -114,17 +121,82 @@ public class TaskShowcaseController : MonoBehaviour
                 Debug.LogWarning(
                     "SHOWCASE: No target assigned for task: "
                     + task);
+
+                continue;
+            }
+
+            if (target.taskLocation ==
+                TaskShowcaseTarget.TaskLocation.Indoor)
+            {
+                indoorTasks.Add(target);
             }
             else
             {
-                Vector3 position =
-                    target.transform.position + highlightOffset;
-
-                PlayHighlightAt(position);
-
-                Debug.Log(
-                    "SHOWCASE: Highlighting task: " + task);
+                gardenTasks.Add(target);
             }
+        }
+
+        Debug.Log(
+            "SHOWCASE: Total tasks: " + tasks.Count +
+            " | Indoor: " + indoorTasks.Count +
+            " | Garden: " + gardenTasks.Count);
+
+        // Display all indoor tasks first, if any exist.
+        if (indoorTasks.Count > 0)
+        {
+            yield return StartCoroutine(
+                ShowTaskGroup(
+                    indoorTasks,
+                    indoorShowcaseCamera,
+                    "Indoor"
+                )
+            );
+        }
+
+        // Display all garden tasks afterwards, if any exist.
+        if (gardenTasks.Count > 0)
+        {
+            yield return StartCoroutine(
+                ShowTaskGroup(
+                    gardenTasks,
+                    gardenShowcaseCamera,
+                    "Back Garden"
+                )
+            );
+        }
+
+        yield return new WaitForSecondsRealtime(
+            endingDelay);
+
+        FinishShowcase();
+    }
+
+
+    private IEnumerator ShowTaskGroup(
+        List<TaskShowcaseTarget> targets,
+        Camera showcaseCamera,
+        string locationName)
+    {
+        Debug.Log(
+            "SHOWCASE: Starting " + locationName + " showcase. " +
+            "Tasks: " + targets.Count);
+
+        // Activate the camera for this group.
+        SwitchShowcaseCamera(showcaseCamera);
+
+        foreach (TaskShowcaseTarget target in targets)
+        {
+            if (target == null)
+                continue;
+
+            Vector3 position =
+                target.transform.position + highlightOffset;
+
+            PlayHighlightAt(position);
+
+            Debug.Log(
+                "SHOWCASE: Highlighting " +
+                target.taskType + " | " + locationName);
 
             yield return new WaitForSecondsRealtime(
                 highlightDuration);
@@ -137,12 +209,8 @@ public class TaskShowcaseController : MonoBehaviour
                     gapBetweenHighlights);
             }
         }
-
-        yield return new WaitForSecondsRealtime(
-            endingDelay);
-
-        FinishShowcase();
     }
+
 
     private TaskShowcaseTarget FindTarget(
         TaskObject.TaskType task)
@@ -162,9 +230,23 @@ public class TaskShowcaseController : MonoBehaviour
         return null;
     }
 
+
+    private void SwitchShowcaseCamera(Camera selectedCamera)
+    {
+        indoorShowcaseCamera.enabled = false;
+        gardenShowcaseCamera.enabled = false;
+        gameplayCamera.enabled = false;
+
+        selectedCamera.enabled = true;
+
+        Debug.Log(
+            "SHOWCASE: Camera switched to " +
+            selectedCamera.name);
+    }
+
+
     private void PlayHighlightAt(Vector3 position)
     {
-        // Ensure any previous effect is removed.
         StopHighlight();
 
         if (highlightEffectPrefab == null)
@@ -198,7 +280,6 @@ public class TaskShowcaseController : MonoBehaviour
             return;
         }
 
-        // Make sure the effect is active before playback.
         highlightEffectInstance.SetActive(true);
 
         foreach (ParticleSystem ps in highlightParticleSystems)
@@ -220,30 +301,35 @@ public class TaskShowcaseController : MonoBehaviour
         }
     }
 
+
     private void StopHighlight()
     {
         if (highlightEffectInstance == null)
             return;
 
-        // Destroy the complete effect, including child objects.
         Destroy(highlightEffectInstance);
 
         highlightEffectInstance = null;
         highlightParticleSystems = null;
     }
 
+
     private void FinishShowcase()
     {
         StopHighlight();
 
-        // Restore the normal gameplay camera.
-        if (showcaseCamera != null)
-            showcaseCamera.enabled = false;
+        // Disable both showcase cameras.
+        if (indoorShowcaseCamera != null)
+            indoorShowcaseCamera.enabled = false;
 
+        if (gardenShowcaseCamera != null)
+            gardenShowcaseCamera.enabled = false;
+
+        // Restore the gameplay camera.
         if (gameplayCamera != null)
             gameplayCamera.enabled = true;
 
-        // Restore each script to its previous enabled state.
+        // Restore player controls.
         RestoreScripts(
             movementScripts,
             movementWasEnabled);
@@ -255,6 +341,7 @@ public class TaskShowcaseController : MonoBehaviour
         Debug.Log(
             "SHOWCASE: Complete. Player control restored.");
     }
+
 
     private void SaveAndDisableScripts(
         Behaviour[] scripts,
@@ -274,6 +361,7 @@ public class TaskShowcaseController : MonoBehaviour
             scripts[i].enabled = false;
         }
     }
+
 
     private void RestoreScripts(
         Behaviour[] scripts,
