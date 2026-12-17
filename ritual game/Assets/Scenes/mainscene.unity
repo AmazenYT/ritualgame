@@ -14627,6 +14627,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 0
+  taskLocation: 0
 --- !u!43 &347947845
 Mesh:
   m_ObjectHideFlags: 0
@@ -24575,7 +24576,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14efe5db6318f0c43a471f97cdbc6281, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseController
-  showcaseCamera: {fileID: 22219862}
+  indoorShowcaseCamera: {fileID: 0}
+  gardenShowcaseCamera: {fileID: 0}
   gameplayCamera: {fileID: 552676541}
   taskRandomiser: {fileID: 641756501}
   taskTargets:
@@ -26800,6 +26802,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 4
+  taskLocation: 0
 --- !u!114 &716593105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38725,6 +38728,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 5
+  taskLocation: 0
 --- !u!114 &1123607091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51552,6 +51556,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 1
+  taskLocation: 0
 --- !u!1001 &1481468829
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59400,7 +59405,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 799351b705045494a8be4ec71fc4ce4b, type: 2}
+  - {fileID: 2100000, guid: d3863566ecb369544a44cd58be12822c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -67118,6 +67123,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 3
+  taskLocation: 0
 --- !u!114 &1889069292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85049,6 +85055,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskShowcaseTarget
   taskType: 2
+  taskLocation: 0
 --- !u!1 &7178114113068229933
 GameObject:
   m_ObjectHideFlags: 0
